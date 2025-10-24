@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoneyComb - Tecnotooling | Gestão de Estoque</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel='stylesheet' href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css'>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login-screen">
+    <main class="container">
+        <!-- adicionei esta div title-login-box, para poder adicionar e mover a imagem sem problemas -->
+        <div class="title-login-box">
+            <img src="../Images/HoneyComb_semFundo.png" alt="falha ao carregar a imagem" class="HoneyComb-logo">
+            <!-- adicionei está div separada text-login-box só para alterar seu estilo e posição -->
+            <div class="text-login-box">
+                <h1 class="login-title">HoneyComb</h1>
+                <p class="login-subtitle">Tecnotooling</p>
+            </div>  
+        </div>
+        <!-- desci o form, evitando bug pois estaria dentro da div que criei antes -->
+        <form id="login-form" class ="input-login-box">     
+            <div class="input-box-login">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" placeholder="Digite seu usuário" required>
+                <i class="bx bxs-user usuario"></i>
+            </div>
+
+            <div class="input-box-login">
+                <label for="password">Senha</label>
+                <input type="password" id="password" placeholder="Digite sua senha" required>
+                <i class="bx bxs-lock-alt icon-lock"></i>
+                <i class="bx bxs-hide toggle-password" id="togglePassword"></i>
+            </div>
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox"> Lembrar minha senha </label>
+                </label>
+            </div>
+
+            <button type="submit" class="entrar">Entrar</button>
+        </form>
+    </main>
+</div>
+<div id="appContainer">
+    <header class="main-header">
+        <div class="logo-area">
+            <i class="fas fa-hexagon logo-icon"></i> 
+            <div class="system-info">
+                <h1>HoneyComb</h1>
+                <p>Tecnotooling</p>
+            </div>
+        </div>
+        <div class="user-area">
+            <span class="user-name"></span>
+            <button class="btn-exit"><i class="fas fa-sign-out-alt"></i> Sair</button>
+        </div>
+        <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <ul class="nav-list">
+                <li class="nav-item active" data-page="dashboard">
+                    <a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                </li>
+                <li class="nav-item" data-page="produtos">
+                    <a href="#"><i class="fas fa-boxes"></i> Produtos/Itens</a>
+                </li>
+                <li class="nav-item" data-page="fracionados">
+                    <a href="#"><i class="fas fa-divide"></i> Fracionados</a> 
+                </li>
+                <li class="nav-item" data-page="entrada">
+                    <a href="#"><i class="fas fa-arrow-alt-circle-down"></i> Entrada de Estoque</a>
+                </li>
+                <li class="nav-item" data-page="saida">
+                    <a href="#"><i class="fas fa-arrow-alt-circle-up"></i> Saída de Estoque</a>
+                </li>
+                <li class="nav-item" data-page="fornecedores">
+                    <a href="#"><i class="fas fa-truck"></i> Fornecedores</a>
+                </li>
+                <li class="nav-item" data-page="relatorios">
+                    <a href="#"><i class="fas fa-chart-bar"></i> Relatórios</a>
+                </li>
+                <li class="nav-item" data-page="configuracoes">
+                    <a href="#"><i class="fas fa-cog"></i> Configurações</a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content-area">
+
+            <section id="dashboard" class="page-content active-page">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard - Resumo Rápido</h2>
+                <div class="dashboard-cards">
+                    
+                    <div class="card total-estoque">
+                        <i class="fas fa-warehouse card-icon"></i>
+                        <h3>Estoque Total</h3>
+                        <p class="card-value">12.500</p>
+                        <small>Total de itens no inventário.</small>
+                    </div>
+
+                    <div class="card baixo-estoque">
+                        <i class="fas fa-exclamation-triangle card-icon"></i>
+                        <h3>Estoque Baixo</h3>
+                        <p class="card-value">15</p>
+                        <small>Itens críticos que exigem atenção.</small>
+                    </div>
+
+                    <div class="card ultimas-entradas">
+                        <i class="fas fa-dolly card-icon"></i>
+                        <h3>Últimas Entradas</h3>
+                        <p class="card-value">+1.200</p>
+                        <small>Itens recebidos na última semana.</small>
+                    </div>
+
+                    <div class="card ultimas-saidas">
+                        <i class="fas fa-shipping-fast card-icon"></i>
+                        <h3>Últimas Saídas</h3>
+                        <p class="card-value">-850</p>
+                        <small>Itens movimentados na última semana.</small>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Atividade Recente</h3>
+                    <ul>
+                        <li><i class="fas fa-circle activity-icon"></i> Entrada N.F. #452 (Fornecedor A) - <span class="date">01/10/2025</span></li>
+                        <li><i class="fas fa-circle activity-icon"></i> Saída Pedido #125 (Cliente X) - <span class="date">30/09/2025</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="produtos" class="page-content">
+    <h2><i class="fas fa-boxes"></i> Produtos/Itens</h2>
+
+    <div id="product-list-view">
+        <div class="actions-bar">
+            <input type="text" placeholder="Pesquisar por Nome ou SKU..." class="search-input">
+            <button class="btn-action" id="showAddProductForm"><i class="fas fa-plus"></i> Adicionar Novo Produto</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div id="product-form-view" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> Novo Produto</h3>
+        <form class="product-form card">
+            
+            <div class="form-group">
+                <label for="nomeProduto">Nome do Produto *</label>
+                <input type="text" id="nomeProduto" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="skuProduto">SKU/Código *</label>
+                <input type="text" id="skuProduto" required>
+            </div>
+
+            <div class="form-group">
+                <label for="quantidade">Quantidade Inicial em Estoque *</label>
+                <input type="number" id="quantidade" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="localizacao">Localização</label>
+                <input type="text" id="localizacao" placeholder="Ex: Prateleira A1">
+            </div>
+
+            <div class="form-group">
+                <label for="preco">Preço Unitário (R$)</label>
+                <input type="number" id="preco" step="0.01" min="0">
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-action primary-btn"><i class="fas fa-save"></i> Salvar Produto</button>
+                <button type="button" class="btn-action secondary-btn" id="cancelAddProduct"><i class="fas fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+</section>
+<section id="fracionados" class="page-content">
+    <h2><i class="fas fa-divide"></i> Gerenciamento de Itens Fracionados</h2>
+    
+    <form class="product-form card">
+        
+        <div class="form-group">
+            <label for="fracNomeProduto">Nome do Produto Fracionado *</label>
+            <input type="text" id="fracNomeProduto" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="fracSku">SKU/Código *</label>
+            <input type="text" id="fracSku" required>
+        </div>
+
+        <div class="form-group">
+            <label for="fracQuantidade">Quantidade *</label>
+            <input type="number" id="fracQuantidade" min="0" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="fracMedidaSuperior">Medida Lado Superior</label>
+            <input type="text" id="fracMedidaSuperior" placeholder="Ex: 1500mm / 1.5m">
+        </div>
+        
+        <div class="form-group">
+            <label for="fracMedidaInferior">Medida Lado Inferior</label>
+            <input type="text" id="fracMedidaInferior" placeholder="Ex: 800mm / 0.8m">
+        </div>
+
+        <div class="form-group">
+            <label for="fracMedidaEsquerdo">Medida Lado Esquerdo</label>
+            <input type="text" id="fracMedidaEsquerdo" placeholder="Ex: 500mm / 0.5m">
+        </div>
+
+        <div class="form-group">
+            <label for="fracMedidaDireito">Medida Lado Direito</label>
+            <input type="text" id="fracMedidaDireito" placeholder="Ex: 500mm / 0.5m">
+        </div>
+        
+        <div class="form-group"></div> 
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-action primary-btn"><i class="fas fa-save"></i> Salvar Item Fracionado</button>
+        </div>
+    </form>
+    
+    <h3 style="margin-top: 30px; color: var(--text-color); opacity: 0.8;">Histórico de Fracionamentos</h3>
+    <p>Aqui seria listado o histórico de itens fracionados e as dimensões padrão (funcionalidade não implementada).</p>
+</section>
+            <section id="entrada" class="page-content">
+    <h2><i class="fas fa-arrow-alt-circle-down"></i> Entrada de Estoque</h2>
+
+    <div id="receipt-list-view">
+        <div class="actions-bar">
+            <input type="text" placeholder="Pesquisar por N.F. ou Fornecedor..." class="search-input">
+            <button class="btn-action" id="showAddReceiptForm"><i class="fas fa-plus"></i> Novo Recebimento</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID / Nota Fiscal</th>
+                    <th>Fornecedor</th>
+                    <th>Data de Recebimento</th>
+                    <th>Total de Itens</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>NF-4521</td>
+                    <td>Tech Suprimentos S.A.</td>
+                    <td>10/10/2025</td>
+                    <td>5 itens (2.500 un)</td>
+                    <td><span class="status-tag in-stock">Recebido</span></td>
+                    <td class="action-buttons">
+                        <button class="btn-small view-btn"><i class="fas fa-eye"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>NF-4522</td>
+                    <td>Meta Peças Ltda.</td>
+                    <td>08/10/2025</td>
+                    <td>3 itens (50 un)</td>
+                    <td><span class="status-tag low-stock">Pendente</span></td>
+                    <td class="action-buttons">
+                        <button class="btn-small view-btn"><i class="fas fa-eye"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div id="receipt-form-view" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> Registrar Nova Entrada de Estoque</h3>
+        <form class="product-form card">
+            
+            <div class="form-group">
+                <label for="nfId">Número da Nota Fiscal / ID *</label>
+                <input type="text" id="nfId" required placeholder="Ex: NF-4523">
+            </div>
+            
+            <div class="form-group">
+                <label for="fornecedorReceipt">Fornecedor *</label>
+                <input type="text" id="fornecedorReceipt" required placeholder="Ex: Tech Suprimentos S.A.">
+            </div>
+
+            <div class="form-group">
+                <label for="dataRecebimento">Data do Recebimento *</label>
+                <input type="date" id="dataRecebimento" value="2025-10-14" required>
+            </div>
+            
+            <div class="divider"></div>
+
+            <h4 class="form-subtitle">Itens Recebidos</h4>
+            
+            <div id="items-received-list" class="item-list-container">
+                <div class="item-entry">
+                    <input type="text" placeholder="Produto (Ex: Parafuso A10)" value="Chave de Fenda P2" class="item-input">
+                    <input type="number" placeholder="Qtd" value="50" class="item-input small-input">
+                    <input type="number" step="0.01" placeholder="Preço Unitário R$" value="12.00" class="item-input small-input">
+                    <button type="button" class="btn-small delete-btn"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-action primary-btn add-item-btn" id="addItemReceipt"><i class="fas fa-plus"></i> Adicionar Item</button>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-action primary-btn"><i class="fas fa-save"></i> Registrar Entrada</button>
+                <button type="button" class="btn-action secondary-btn" id="cancelAddReceipt"><i class="fas fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+</section>
+            <section id="saida" class="page-content">
+    <h2><i class="fas fa-arrow-alt-circle-up"></i> Saída de Estoque</h2>
+
+    <div id="shipment-list-view">
+        <div class="actions-bar">
+            <input type="text" placeholder="Pesquisar por ID ou Destino..." class="search-input">
+            <button class="btn-action" id="showAddShipmentForm"><i class="fas fa-plus"></i> Nova Saída/Pedido</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID da Saída/Pedido</th>
+                    <th>Destino (Cliente/Área)</th>
+                    <th>Data da Saída</th>
+                    <th>Total de Itens</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>PED-125</td>
+                    <td>Cliente Mega Ind.</td>
+                    <td>13/10/2025</td>
+                    <td>2 itens (200 un)</td>
+                    <td><span class="status-tag in-stock">Enviado</span></td>
+                    <td class="action-buttons">
+                        <button class="btn-small view-btn"><i class="fas fa-eye"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>PED-126</td>
+                    <td>Área de Manutenção</td>
+                    <td>14/10/2025</td>
+                    <td>1 item (5 un)</td>
+                    <td><span class="status-tag low-stock">Processando</span></td>
+                    <td class="action-buttons">
+                        <button class="btn-small view-btn"><i class="fas fa-eye"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div id="shipment-form-view" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> Registrar Nova Saída de Estoque</h3>
+        <form class="product-form card">
+            
+            <div class="form-group">
+                <label for="shipmentId">ID do Pedido / Saída *</label>
+                <input type="text" id="shipmentId" required placeholder="Ex: PED-127">
+            </div>
+            
+            <div class="form-group">
+                <label for="destinoShipment">Destino (Cliente/Área) *</label>
+                <input type="text" id="destinoShipment" required placeholder="Ex: Cliente Alpha / Produção Linha 3">
+            </div>
+
+            <div class="form-group">
+                <label for="dataSaida">Data da Saída *</label>
+                <input type="date" id="dataSaida" value="2025-10-14" required>
+            </div>
+            
+            <div class="divider"></div>
+
+            <h4 class="form-subtitle">Itens Solicitados</h4>
+            
+            <div id="items-shipment-list" class="item-list-container">
+                <div class="item-entry">
+                    <input type="text" placeholder="Produto (Ex: Parafuso A10)" value="Parafuso M8x50mm Inox" class="item-input">
+                    <input type="number" placeholder="Qtd" value="150" class="item-input small-input">
+                    <button type="button" class="btn-small delete-btn"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-action primary-btn add-item-btn" id="addItemShipment"><i class="fas fa-plus"></i> Adicionar Item</button>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-action primary-btn"><i class="fas fa-save"></i> Registrar Saída</button>
+                <button type="button" class="btn-action secondary-btn" id="cancelAddShipment"><i class="fas fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+</section>
+            <section id="fornecedores" class="page-content">
+    <h2><i class="fas fa-truck"></i> Fornecedores</h2>
+
+    <div id="supplier-list-view">
+        <div class="actions-bar">
+            <input type="text" placeholder="Pesquisar por Nome ou Contato..." class="search-input">
+            <button class="btn-action" id="showAddSupplierForm"><i class="fas fa-plus"></i> Adicionar Fornecedor</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nome do Fornecedor</th>
+                    <th>Contato Principal</th>
+                    <th>Telefone</th>
+                    <th>Último Item Pedido</th>
+                    <th>Último Pedido</th>
+                    <th>Qtd. Último Pedido</th>
+                    <th>Preço Último Pedido</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Tech Suprimentos S.A.</td>
+                    <td>Ana Silva</td>
+                    <td>(11) 98765-4321</td>
+                    <td>Parafuso M8 Inox</td>
+                    <td>10/10/2025</td>
+                    <td>2.500 un</td>
+                    <td>R$ 2.125,00</td>
+                    <td class="action-buttons">
+                        <button class="btn-small edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="btn-small delete-btn"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Meta Peças Ltda.</td>
+                    <td>Bruno Costa</td>
+                    <td>(21) 99887-7665</td>
+                    <td>Chave de Fenda P2</td>
+                    <td>08/10/2025</td>
+                    <td>50 un</td>
+                    <td>R$ 795,00</td>
+                    <td class="action-buttons">
+                        <button class="btn-small edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="btn-small delete-btn"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="supplier-form-view" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> Cadastrar Novo Fornecedor</h3>
+        <form class="product-form card">
+            
+            <div class="form-group">
+                <label for="supplierName">Nome da Empresa *</label>
+                <input type="text" id="supplierName" required placeholder="Ex: Tech Suprimentos S.A.">
+            </div>
+            
+            <div class="form-group">
+                <label for="contactName">Contato Principal *</label>
+                <input type="text" id="contactName" required placeholder="Ex: Ana Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="supplierPhone">Telefone</label>
+                <input type="tel" id="supplierPhone" placeholder="Ex: (11) 98765-4321">
+            </div>
+
+            <!--</div class="form-group">
+                <label for="supplierEmail">E-mail</label>
+                <input type="email" id="supplierEmail" placeholder="Ex: contato@techsuprimentos.com.br">
+            </div> -->
+
+            <div class="form-group"></div> 
+            <div class="form-group"></div> 
+
+            <div class="form-actions">
+                <button type="submit" class="btn-action primary-btn"><i class="fas fa-save"></i> Salvar Fornecedor</button>
+                <button type="button" class="btn-action secondary-btn" id="cancelAddSupplier"><i class="fas fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+</section>
+            <section id="relatorios" class="page-content">
+    <h2><i class="fas fa-chart-bar"></i> Relatórios do Sistema</h2>
+
+    <div class="report-options-grid">
+        
+        <div class="report-card card">
+            <i class="fas fa-warehouse report-icon"></i>
+            <h3>Inventário Atual</h3>
+            <p>Visualização completa do estoque em tempo real.</p>
+            <button class="btn-action primary-btn"><i class="fas fa-file-download"></i> Gerar PDF</button>
+        </div>
+
+        <div class="report-card card">
+            <i class="fas fa-exchange-alt report-icon"></i>
+            <h3>Movimentação (Entrada vs Saída)</h3>
+            <p>Análise de todas as transações em um período específico.</p>
+            
+            <div class="filter-controls">
+                <div class="form-group small-group">
+                    <label for="date-start">De:</label>
+                    <input type="date" id="date-start" value="2025-10-01">
+                </div>
+                <div class="form-group small-group">
+                    <label for="date-end">Até:</label>
+                    <input type="date" id="date-end" value="2025-10-14">
+                </div>
+            </div>
+
+            <button class="btn-action primary-btn generate-report-btn" data-report-name="movimentacao"><i class="fas fa-search"></i> Gerar Relatório</button>
+        </div>
+
+        <div class="report-card card">
+            <i class="fas fa-exclamation-triangle report-icon"></i>
+            <h3>Itens Críticos (Estoque Baixo)</h3>
+            <p>Lista de produtos que atingiram o limite mínimo de estoque.</p>
+            <button class="btn-action primary-btn"><i class="fas fa-file-download"></i> Gerar Lista</button>
+        </div>
+
+        <div class="report-card card">
+            <i class="fas fa-history report-icon"></i>
+            <h3>Histórico de Fornecedores</h3>
+            <p>Visão geral dos pedidos e volumes de compra por fornecedor.</p>
+            <button class="btn-action primary-btn"><i class="fas fa-file-download"></i> Gerar Detalhes</button>
+        </div>
+
+    </div>
+</section>
+            
+            <section id="configuracoes" class="page-content">
+                <h2><i class="fas fa-cog"></i> Configurações</h2>
+                <div class="config-options">
+                    
+                    <div class="config-item">
+                        <h3>Gerenciar Perfil</h3>
+                        <p>Altere seu e-mail, senha e suas informações pessoais.</p>
+                        <button class="btn-action">Acessar</button>
+                    </div>
+
+                    <div class="config-item">
+                        <h3>Modo de Visualização</h3>
+                        <p>Alterne entre o modo claro e o modo escuro.</p>
+                        <div class="toggle-switch-container">
+                             <span class="mode-label">Claro</span>
+                             <label class="switch">
+                                <input type="checkbox" id="darkModeToggle">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="mode-label">Escuro</span>
+                        </div>
+                    </div>
+
+                    <div class="config-item">
+                        <h3>Tamanho da Fonte (Zoom)</h3>
+                        <p>Aumente ou diminua o tamanho do texto na interface.</p>
+                        <div class="font-size-controls">
+                            <button id="decreaseFont" class="btn-action btn-font">A-</button>
+                            <span id="currentFontSize">Padrão</span>
+                            <button id="increaseFont" class="btn-action btn-font">A+</button>
+                        </div>
+                    </div>
+                    <div class="config-item">
+                        <h3>Gerenciar perfis de funcionarios</h3>
+                        <p>visualize as funções disponiveis para cada funcionario.</p>
+                        <button class="btn-action">Acessar</button>
+                    </div>
+                    <div class="config-item">
+                        <h3>Configurações do Sistema</h3>
+                        <p>Opções avançadas de gerenciamento do HoneyComb.</p>
+                        <button class="btn-action disabled">Em Breve</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+    <script src="script.js"></script>
+</body>
+</html>
