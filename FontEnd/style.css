@@ -262,6 +262,33 @@ a {
     color: var(--primary-color);
     margin-bottom: 10px;
 }
+.config-dynamic {
+  background: var(--secondary-color);
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+/* o container fica invisível visualmente enquanto estiver vazio */
+#config-container {
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
+  transition: background 0.2s ease, padding 0.2s ease;
+  min-height: 0;
+}
+
+/* quando tiver conteúdo (não vazio), aplicamos estilo */
+#config-container:not(:empty) {
+  background: var(--secondary-color);
+  padding: 18px;
+  min-height: 140px; /* ajuste conforme desejar */
+}
+
+/* se quiser controle extra quando ativo */
+#config-container.active {
+  /* opcional : borda/box-shadow pra destacar */
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
 
 .btn-action {
     background-color: var(--primary-color);
@@ -865,4 +892,36 @@ input:checked + .slider:before {
     background-color: transparent;
     border: 2px solid var(--primary-color); /* Destaca a borda do HoneyComb no hover */
     color: #fff;
+}
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: var(--secondary-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.user-table th, .user-table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+.user-table th {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.user-table input, .user-table select {
+    width: 95%;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.small-btn {
+    padding: 4px 8px;
+    font-size: 0.85em;
 }

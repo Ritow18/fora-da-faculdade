@@ -541,56 +541,62 @@
             <button class="btn-action primary-btn"><i class="fas fa-file-download"></i> Gerar Detalhes</button>
         </div>
 
-    </div>
+    </div>   
 </section>
-            
-            <section id="configuracoes" class="page-content">
-                <h2><i class="fas fa-cog"></i> Configurações</h2>
-                <div class="config-options">
+
+<section id="configuracoes" class="page-content">
+    <h2><i class="fas fa-cog"></i> Configurações</h2>
+        <div class="config-options">
                     
-                    <div class="config-item">
-                        <h3>Gerenciar Perfil</h3>
-                        <p>Altere seu e-mail, senha e suas informações pessoais.</p>
-                        <button class="btn-action">Acessar</button>
-                    </div>
+            <div class="config-item">
+                <h3>Gerenciar Perfil</h3>
+                <p>Informações sobre seu próprio Perfil</p>
+                <button class="btn-action config-btn" data-section="perfil" >Acessar</button>
+            </div>
 
-                    <div class="config-item">
-                        <h3>Modo de Visualização</h3>
-                        <p>Alterne entre o modo claro e o modo escuro.</p>
-                        <div class="toggle-switch-container">
-                             <span class="mode-label">Claro</span>
-                             <label class="switch">
-                                <input type="checkbox" id="darkModeToggle">
-                                <span class="slider round"></span>
-                            </label>
-                            <span class="mode-label">Escuro</span>
-                        </div>
-                    </div>
+            <div class="config-item">
+                <h3>Modo de Visualização</h3>
+                <p>Alterne entre o modo claro e o modo escuro.</p>
+                
+                <div class="toggle-switch-container">
+                    <span class="mode-label">Claro</span>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider round"></span>
+                    </label>
 
-                    <div class="config-item">
-                        <h3>Tamanho da Fonte (Zoom)</h3>
-                        <p>Aumente ou diminua o tamanho do texto na interface.</p>
-                        <div class="font-size-controls">
-                            <button id="decreaseFont" class="btn-action btn-font">A-</button>
-                            <span id="currentFontSize">Padrão</span>
-                            <button id="increaseFont" class="btn-action btn-font">A+</button>
-                        </div>
-                    </div>
-                    <div class="config-item">
-                        <h3>Gerenciar perfis de funcionarios</h3>
-                        <p>visualize as funções disponiveis para cada funcionario.</p>
-                        <button class="btn-action">Acessar</button>
-                    </div>
-                    <div class="config-item">
-                        <h3>Configurações do Sistema</h3>
-                        <p>Opções avançadas de gerenciamento do HoneyComb.</p>
-                        <button class="btn-action disabled">Em Breve</button>
+                    <span class="mode-label">Escuro</span>
+                </div>
+            </div>
+
+                <div class="config-item">
+                    <h3>Tamanho da Fonte (Zoom)</h3>
+                    <p>Aumente ou diminua o tamanho do texto na interface.</p>
+                    <div class="font-size-controls">
+                        <button id="decreaseFont" class="btn-action btn-font">A-</button>
+                        <span id="currentFontSize">Padrão</span>
+                        <button id="increaseFont" class="btn-action btn-font">A+</button>
                     </div>
                 </div>
-            </section>
+                <div class="config-item">
+                    <h3>Gerenciar perfis de funcionarios</h3>
+                    <p>visualize as funções disponiveis para cada funcionario.</p>
+                    <button class="btn-action config-btn" data-section="funcionarios" >Acessar</button>
+                </div>
+                <div class="config-item">
+                    <h3>Configurações do Sistema</h3>
+                    <p>Opções avançadas de gerenciamento do HoneyComb.</p>
+                    <button class="btn-action config-btn" data-section="sistema" >Em Breve</button>
+                </div>
+            </div>
+        <!-- Contêiner onde o conteúdo das seções será carregado -->
+    <div id="config-container" class="config-dynamic"></div>
+        </div>
+
+</section>
 
         </main>
-    </div>
+
 </div>
     <script src="script.js"></script>
 </body>

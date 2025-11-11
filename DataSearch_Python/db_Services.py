@@ -8,9 +8,9 @@ from flask_cors import CORS
 # Configuração do banco
 db = mysql.connector.connect(
     host='167.99.252.245',
-    user='ESW_E2',
-    password='K@3.C.0j0uxwBGUf',
-    database='ESW_E2_Jornada'
+    user='ESW_E9',
+    password='123mudar',
+    database='ESW_E9'
 )
 
 cursor = db.cursor(dictionary=True)
@@ -20,30 +20,39 @@ CORS(app)  # Permite requisições externas
 
 JWT_SECRET = 'chave_secreta_muito_forte_aqui_12345'
 
+#caminho usado para poder cadastrar novos usuários
 @app.route('/api/auth/register', methods=['POST'])
 def register():
     data = request.json
     nome = data.get('nome')
     Password = data.get('password')
+    Email = data.get('Email')
+    cpf = data.get('CPF')
+    cargo = data.get('Cargo','Operario')
 
-    if not nome or not Password:
-        return jsonify({'message': 'Nome e senha obrigatórios!'}), 400
+    if not all([nome,Password,Email,cpf,cargo]):
+        return jsonify({'message': 'Nome, Senha, Email, CPF e cargo são obrigatórios!'}), 400
 
     hashed_password = bcrypt.hashpw(Password.encode('utf-8'), bcrypt.gensalt())
 
     try:
-        sql = "INSERT INTO Funcionarios (Nome_Completo, Senha, Status, ID_funcao) VALUES (%s, %s, 'Ativo', 1)"
-        cursor.execute(sql, (nome, hashed_password))
+        sql = """
+            INSERT INTO Usuarios (Nome_completo, CPF, Email, Senha, Cargo) 
+            VALUES (%s,%s,%s,%s,%s)
+            """
+        cursor.execute(sql, (nome,cpf,Email,hashed_password,cargo))
         db.commit()
-        return jsonify({'success': True, 'message': "Funcionário cadastrado com sucesso"}), 201
-    except mysql.connector.Error as err:
+
+        return jsonify({'success': True, 'message': "Usuário cadastrado com sucesso"}), 201
+    
+    except mysql.connector.Error as err:    
         if err.errno == 1062:  # ER_DUP_ENTRY
-            return jsonify({'message': 'Funcionário já cadastrado'}), 409
+            return jsonify({'message': 'Usuário já cadastrado'}), 409
         else:
             print(err)
-            return jsonify({'message': 'Erro interno ao salvar o funcionário'}), 500
-
-
+            return jsonify({'message': 'Erro interno ao salvar o Usuário'}), 500
+        
+#caminho usado que autoriza ou não um login de um usuário
 @app.route('/api/auth/login', methods=['POST'])
 def login():
     data = request.json
@@ -51,8 +60,8 @@ def login():
     Password = data.get('password')
 
     cursor.execute(
-        "SELECT ID_funcionario, Nome_Completo, Email, Senha FROM Funcionarios WHERE Nome_Completo = %s AND Status = 'Ativo'",
-        (nome,)
+        "SELECT ID_funcionario, Nome_completo, Email, Senha FROM Usuarios WHERE Nome_completo = %s AND Status = 1", #modifiquei adicionando que o status = 1 e da tabela usuarios
+        (nome,)#sem a virgula o python entende como só uma variavel qualquer sem poder dar o execute
     )
 
     user = cursor.fetchone()
@@ -67,7 +76,7 @@ def login():
     if bcrypt.checkpw(Password.encode('utf-8'), stored_password):
         token = jwt.encode({
             'id': user['ID_funcionario'],
-            'nome': user['Nome_Completo'],
+            'nome': user['Nome_completo'],
             'exp': datetime.datetime.now() + datetime.timedelta(hours=1)
         }, JWT_SECRET, algorithm='HS256')
 
@@ -77,12 +86,45 @@ def login():
             'token': token,
             'user': {
                 'id': user['ID_funcionario'],
-                'nome': user['Nome_Completo']
+                'nome': user['Nome_completo']
             }
         })
     else:
         return jsonify({'success': False, 'message': 'Credenciais inválidas!'}), 401
 
+#rota para listar todos os usuários da tabela usuario
+@app.route('/api/users', methods=['GET'])
+def get_users():
+    try:
+        cursor.execute("SELECT * FROM Usuarios")
+        users = cursor.fetchall()
+        return jsonify(users)
+    
+    except mysql.connector.Error as err:
+        print("erro na busca dos funcionarios",err)
+        return jsonify({"message":"erro na busca dos funcionarios"}),500
+
+@app.route('/api/users/<int:user_id>',methods=['PUT'])
+def update_user(user_id):
+    data = request.json
+    
+    nome = data.get('Nome_completo')
+    Email = data.get('Email')
+    Cargo = data.get('Cargo')
+    Status = data.get('Status')
+
+    try:
+        sql="""
+            UPDATE Usuarios 
+            SET Nome_completo = %s, Email = %s, Cargo = %s, Status = %s
+            WHERE ID_funcionario = %s
+        """
+        cursor.execute(sql,(nome,Email,Cargo,Status,user_id))
+        db.commit()
+        return jsonify({"message":"informações do usuário atualizado com sucesso!"}),500
+    except mysql.connector.Error as err:
+        print("Erro ao atualizar informações do usuário",err)
+        return jsonify({"message":"Erro ao atualizar informações do usuário"}),500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)
