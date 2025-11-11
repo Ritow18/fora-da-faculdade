@@ -19,7 +19,7 @@ app.post('/api/auth/register', async (req, res) => {
             res.status(error.response.status).json(error.response.data);
         } else {
             console.error('Erro ao conectar backend Python:', error.message);
-            res.status(500).json({message: 'Erro ao conectar backend Python'});
+            res.status(500).json({message: 'Erro ao conectar backend Py'});
         }
     }
 });
@@ -33,8 +33,8 @@ app.post('/api/auth/login', async (req, res) => {
         if (error.response) {
             res.status(error.response.status).json(error.response.data);
         } else {
-            console.error('Erro ao conectar backend Python:', error.message);
-            res.status(500).json({message: 'Erro ao conectar backend Python'});
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
         }
     }
 });
