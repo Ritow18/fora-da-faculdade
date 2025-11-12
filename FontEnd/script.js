@@ -709,3 +709,131 @@ function saveUser(id, button) {
         alert("Erro ao salvar usuário!");
     });
 }
+
+// -----------------------------------------------------------------
+//  FUNCIONALIDADE: CONEÇÃO COM O BANCO DE DADOS
+// -----------------------------------------------------------------
+
+// A classe ou objeto 'Produto' representa o serviço/controlador
+// que interage com o banco de dados (BD)
+const db = require('./conexao_do_banco'); // Supondo que você tem uma conexão com o BD
+
+class ProdutoService {
+
+    // 1. CREATE (Criar) - Insere um novo registro
+    async criarProduto(novoProduto) {
+        try {
+            // Em MongoDB/Mongoose:
+            const resultado = await db.collection('produtos').insertOne(novoProduto);
+            
+            // Retorna o ID do produto criado
+            return {
+                id: resultado.insertedId,
+                mensagem: "Produto criado com sucesso!"
+            };
+        } catch (erro) {
+            console.error("Erro ao criar produto:", erro);
+            throw new Error("Falha na criação do produto.");
+        }
+    }
+
+    // ---
+    
+    // 2. READ (Ler) - Consulta registros
+    
+    // A. Ler Todos
+    async listarProdutos() {
+        try {
+            // Em MongoDB/Mongoose:
+            const produtos = await db.collection('produtos').find({}).toArray();
+            return produtos;
+        } catch (erro) {
+            console.error("Erro ao listar produtos:", erro);
+            throw new Error("Falha ao listar produtos.");
+        }
+    }
+
+    // B. Ler por ID (Consulta Específica)
+    async buscarProdutoPorId(id) {
+        try {
+            // O ID no MongoDB é um objeto específico,
+            // então precisamos converter a string ID
+            const objectId = new require('mongodb').ObjectId(id);
+
+            // Em MongoDB/Mongoose:
+            const produto = await db.collection('produtos').findOne({
+                _id: objectId
+            });
+
+            if (!produto) {
+                return null; // Retorna null se não encontrar
+            }
+            return produto;
+        } catch (erro) {
+            console.error("Erro ao buscar produto:", erro);
+            throw new Error("Falha ao buscar produto.");
+        }
+    }
+
+    // ---
+
+    // 3. UPDATE (Atualizar) - Modifica um registro existente
+    async atualizarProduto(id, dadosParaAtualizar) {
+        try {
+            const objectId = new require('mongodb').ObjectId(id);
+
+            // Em MongoDB/Mongoose:
+            const resultado = await db.collection('produtos').updateOne({
+                _id: objectId
+            }, {
+                $set: dadosParaAtualizar // $set define os campos a serem alterados
+            });
+
+            if (resultado.matchedCount === 0) {
+                return {
+                    sucesso: false,
+                    mensagem: "Produto não encontrado para atualização."
+                };
+            }
+
+            return {
+                sucesso: true,
+                mensagem: "Produto atualizado com sucesso!"
+            };
+        } catch (erro) {
+            console.error("Erro ao atualizar produto:", erro);
+            throw new Error("Falha na atualização do produto.");
+        }
+    }
+
+    // ---
+
+    // 4. DELETE (Excluir) - Remove um registro
+    async excluirProduto(id) {
+        try {
+            const objectId = new require('mongodb').ObjectId(id);
+
+            // Em MongoDB/Mongoose:
+            const resultado = await db.collection('produtos').deleteOne({
+                _id: objectId
+            });
+
+            if (resultado.deletedCount === 0) {
+                return {
+                    sucesso: false,
+                    mensagem: "Produto não encontrado para exclusão."
+                };
+            }
+
+            return {
+                sucesso: true,
+                mensagem: "Produto excluído com sucesso!"
+            };
+        } catch (erro) {
+            console.error("Erro ao excluir produto:", erro);
+            throw new Error("Falha na exclusão do produto.");
+        }
+    }
+}
+
+module.exports = new ProdutoService();
