@@ -39,6 +39,51 @@ app.post('/api/auth/login', async (req, res) => {
     }
 });
 
+// Rota para inserir item
+app.post('/api/add-item', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/auth/login`, req.body);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
+//rota para saida de item  (provisória)
+app.post('/api/remove-item', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/auth/login`, req.body);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
+//rota para atualizar item (provisória)
+app.post('/api/update-item', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/auth/login`, req.body);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Proxy Node.js rodando em http://localhost:${PORT}`);
 });

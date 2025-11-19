@@ -121,10 +121,36 @@ def update_user(user_id):
         """
         cursor.execute(sql,(nome,Email,Cargo,Status,user_id))
         db.commit()
-        return jsonify({"message":"informações do usuário atualizado com sucesso!"}),500
+        return jsonify({"message":"informações do usuário atualizado com sucesso!"}),200
     except mysql.connector.Error as err:
         print("Erro ao atualizar informações do usuário",err)
         return jsonify({"message":"Erro ao atualizar informações do usuário"}),500
+
+# rota para adicionar itens
+@app.route('/api/add-item', methods=['PUT'])
+def entrada_itens():
+    data = request.json
+
+    Nome_item = data.get('Nome_item')
+    Quantidade = data.get('Quantidade')
+    Unid_medida = data.get('Unid_medida')
+    Setor = data.get('Setor')
+    Grupo = data.get('Grupo')
+    SubGrupo = data.get('SubGrupo')
+
+    try:
+        sql = """
+            INSERT INTO Entrada (Nome_item,Quantidade,Unid_medida,Setor,Grupo,SubGrupo)
+            VALUES (%s,%s,%s,%s,%s,%s)
+        """
+        cursor.execute(sql, (Nome_item,Quantidade,Unid_medida,Setor,Grupo,SubGrupo))
+        db.commit()
+
+        return jsonify ({"message":"itens adicionados no banco de dados"}),200
+
+    except mysql.connector.Error as err:
+        print("erro ao inserir o item",err)
+        return jsonify({"message":"erro ao inserir o item"}),500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)

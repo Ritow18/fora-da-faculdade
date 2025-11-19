@@ -1,5 +1,4 @@
 // arquivo main dos arquivos frontEnd para monitoramento e envio para o html
-// FrontEnd/Js/main.js
 import { initNavigation } from './navigation.js';
 import { initUIThemeZoom } from './ui-theme-zoom.js';
 import { initAuth } from './authLogin.js';
