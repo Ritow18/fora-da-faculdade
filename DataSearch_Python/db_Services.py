@@ -152,5 +152,134 @@ def entrada_itens():
         print("erro ao inserir o item",err)
         return jsonify({"message":"erro ao inserir o item"}),500
 
+@app.route('/api/remove-item', methods=['PUT'])
+def remover_quantidade_item():
+    data = request.json
+
+    ID_item = data.get('ID_item')
+    quantidade_retirar = data.get('Quantidade')
+
+    if not ID_item or not quantidade_retirar:
+        return jsonify({'message': 'ID do item e quantidade são obrigatórios!'}), 400
+
+    try:
+        # Busca quantidade atual
+        cursor.execute("SELECT Quantidade FROM Almoxarifado WHERE ID = %s", (ID_item,))
+        item = cursor.fetchone()
+
+        if not item:
+            return jsonify({'message': 'Item não encontrado'}), 404
+
+        quantidade_atual = item['Quantidade']
+
+        if quantidade_atual < quantidade_retirar:
+            return jsonify({'message': 'Quantidade insuficiente para retirada!'}), 400
+
+        nova_quantidade = quantidade_atual - quantidade_retirar
+
+        # Atualiza quantidade
+        cursor.execute(
+            "UPDATE Entrada SET Quantidade = %s WHERE ID = %s",
+            (nova_quantidade, ID_item)
+        )
+        db.commit()
+
+        return jsonify({'message': 'Quantidade atualizada com sucesso!', 'Nova_quantidade': nova_quantidade}), 200
+
+    except mysql.connector.Error as err:
+        print("Erro ao atualizar item:", err)
+        return jsonify({'message': 'Erro ao atualizar item'}), 500
+
+#rota para adicionar um novo fornecedor
+@app.route('/api/add-supplier', methods=['POST'])
+def add_supplier():
+    data = request.json
+
+    Razao_social = data.get('Razao_social')
+    Nome_fantasia = data.get('Nome_fantasia')
+    CNPJ = data.get('CNPJ')
+    IE = data.get('IE')
+    Email = data.get('Email')
+    Telefone = data.get('Telefone')
+    Endereco = data.get('Endereco') 
+    Cidade = data.get('Cidade')
+    Estado = data.get('Estado')
+    CEP = data.get('CEP')
+    Status = data.get('Status',1)
+    Observacoes = data.get('Observacoes','')
+
+    if not Razao_social or not CNPJ:
+        return jsonify({'message': 'Razão Social e CNPJ são obrigatórios!'}), 400
+
+    cursor.execute(
+        "SELECT * FROM Fornecedores WHERE CNPJ = %s",
+        (CNPJ,)
+    )
+    if cursor.fetchone():
+        return jsonify({'message': 'Fornecedor com este CNPJ já existe!'}), 409
+
+    try:
+        sql = """
+            INSERT INTO Fornecedores 
+            (Razao_social, Nome_fantasia, CNPJ, IE, Email, Telefone, Endereco, Cidade, Estado, CEP, Status, Observacoes)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        """
+        cursor.execute(sql, (Razao_social, Nome_fantasia, CNPJ, IE, Email, 
+                             Telefone, Endereco, Cidade, Estado, CEP, Status, Observacoes))
+        db.commit()
+
+    except mysql.connector.Error as err:
+        print("Erro ao adicionar fornecedor:", err)
+        return jsonify({"message": "Erro ao adicionar fornecedor"}), 500
+
+    return jsonify({"message": "Fornecedor adicionado com sucesso!"}), 200
+
+
+@app.route('/api/update-supplier', methods=['PUT'])
+def update_supplier():
+    data = request.json
+
+    Razao_social = data.get('Razao_social')
+
+    if  not Razao_social:
+        return jsonify({'message': 'Preencher o campo Razão Social é obrigatório!'}), 400
+
+    try: 
+        cursor.execute("SELECT * FROM Fornecedores WHERE Razao_social = %s",(Razao_social,))
+        fornecedorEscolhido = cursor.fetchone()
+
+        if not fornecedorEscolhido:
+            return jsonify({"message":"fornecedor não encontrado"}), 400
+        
+                                #foi preenchido , não foi preenchido no JSON body
+        Nome_fantasia = data.get('Nome_fantasia', fornecedorEscolhido['Nome_fantasia'])
+        Email = data.get('Email', fornecedorEscolhido['Email'])
+        Telefone = data.get('Telefone', fornecedorEscolhido['Telefone'])
+        Endereco = data.get('Endereco', fornecedorEscolhido['Endereco'])
+        Cidade = data.get('Cidade', fornecedorEscolhido['Cidade'])
+        Estado = data.get('Estado', fornecedorEscolhido['Estado'])
+        CEP = data.get('CEP', fornecedorEscolhido['CEP'])
+        Status = data.get('Status', fornecedorEscolhido['Status'])
+        Observacoes = data.get('Observacoes', fornecedorEscolhido['Observacoes'])
+
+        sql = """
+            UPDATE Fornecedores SET
+                Nome_fantasia = %s, Email = %s, Telefone = %s, Endereco = %s,
+                Cidade = %s, Estado = %s, CEP = %s, Status = %s, Observacoes = %s
+            WHERE Razao_social = %s
+        """
+
+        cursor.execute(sql,(
+            Nome_fantasia,Email,Telefone,Endereco,
+            Cidade,Estado,CEP,Status,Observacoes,Razao_social   
+            ))
+        db.commit()
+
+        return jsonify({"message": "Fornecedor atualizado com sucesso!"}), 200
+    
+    except mysql.connector.Error as err:
+        print("Erro ao atualizar informações do fornecedor",err)
+        return jsonify ({"message":"Erro ao atualizar informações do fornecedor"}),500
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)
