@@ -127,30 +127,40 @@ def update_user(user_id):
         return jsonify({"message":"Erro ao atualizar informações do usuário"}),500
 
 # rota para adicionar itens
-@app.route('/api/add-item', methods=['PUT'])
+@app.route('/api/add-item', methods=['POST'])
 def entrada_itens():
     data = request.json
-
-    Nome_item = data.get('Nome_item')
-    Quantidade = data.get('Quantidade')
-    Unid_medida = data.get('Unid_medida')
-    Setor = data.get('Setor')
-    Grupo = data.get('Grupo')
-    SubGrupo = data.get('SubGrupo')
+    itens = data.get('itens',[])
 
     try:
         sql = """
-            INSERT INTO Entrada (Nome_item,Quantidade,Unid_medida,Setor,Grupo,SubGrupo)
-            VALUES (%s,%s,%s,%s,%s,%s)
+            INSERT INTO Entrada 
+            (Nome_item,Quantidade,Unid_medida,Preco,Local,Setor,Grupo,SubGrupo,ID_fornecedor)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
         """
-        cursor.execute(sql, (Nome_item,Quantidade,Unid_medida,Setor,Grupo,SubGrupo))
-        db.commit()
+        if not itens:
+            return jsonify({"message":"Nenhum item inserido!"}),400
+        else:
+            for item in itens:
+                cursor.execute(sql, (
+                    item.get("Nome_item"),
+                    item.get("Quantidade"),
+                    item.get('Unid_medida'),
+                    item.get("Preco"),
+                    item.get("Local"),
+                    item.get("Setor"),
+                    item.get("Grupo"),
+                    item.get("SubGrupo"),
+                    item.get("ID_fornecedor", None)
+                    ))
+            
+            db.commit()
 
-        return jsonify ({"message":"itens adicionados no banco de dados"}),200
+            return jsonify ({"message":"itens adicionados no banco de dados"}),200
 
     except mysql.connector.Error as err:
         print("erro ao inserir o item",err)
-        return jsonify({"message":"erro ao inserir o item"}),500
+        return jsonify({"message":"erro ao inserir o item","error":str(err)}),500
 
 @app.route('/api/remove-item', methods=['PUT'])
 def remover_quantidade_item():
@@ -280,6 +290,11 @@ def update_supplier():
     except mysql.connector.Error as err:
         print("Erro ao atualizar informações do fornecedor",err)
         return jsonify ({"message":"Erro ao atualizar informações do fornecedor"}),500
+
+# @app.route('/api/get-nonMovItens',methods=['GET'])
+# def Itens_without_mov():
+#     a = 1
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)

@@ -8,9 +8,22 @@ import { initShipments } from './Views/shipments.js';
 import { initSuppliers } from './Views/supplies.js';
 import { initReports } from './reports.js';
 import { initConfigPanel } from './config-panel.js';
+import { openDatabase } from './db/indexedDB.js';
+import { syncOfflineData } from './offline/sync.js';
+
+async function initApp() {
+  try{
+    await openDatabase();
+    console.log("indexedDB funcional")
+  }catch (e){
+    console.error("falha ao carregar o indexedDB",e)
+  }
+}
 
 // Garantir inicialização após DOM ready
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await initApp();
+
   initNavigation();
   initUIThemeZoom();
   initAuth();
@@ -20,4 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initSuppliers();
   initReports();
   initConfigPanel();
+  syncOfflineData();
+});
+
+window.addEventListener("online",() =>{
+  console.log("internet voltou, sincronizando...");
+  syncOfflineData();
 });

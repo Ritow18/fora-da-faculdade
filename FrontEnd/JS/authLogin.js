@@ -1,5 +1,5 @@
 // O "mensageiro" que envia os valores do form de autenticação para o arquivo python
-
+const node_api = "http://localhost:5000"
 export function initAuth(){
   const loginForm = document.getElementById('login-form');
   const loginScreen = document.getElementById('login-screen');
@@ -8,8 +8,8 @@ export function initAuth(){
   const togglePassword = document.getElementById('togglePassword');
   const btnExit = document.querySelector('.btn-exit');
 
-  function showApp(user){
-    localStorage.setItem('isLoggedIn', 'true');
+  function showApp(user,token){
+    localStorage.setItem('token',token);
     localStorage.setItem('userID', user.id || user.ID_funcionario || '');
     localStorage.setItem('userName', user.nome || user.Nome_completo || '');
     if(loginScreen) loginScreen.style.display = 'none';
@@ -41,14 +41,14 @@ export function initAuth(){
         return;
       }
       try {
-        const res = await fetch('http://localhost:3000/api/auth/login', {
+        const res = await fetch(`${node_api}/api/auth/login`, {
           method: 'POST',
           headers: {'Content-Type':'application/json'},
           body: JSON.stringify({ nome: nomeValue, password: passwordValue })
         });
         const data = await res.json();
         if(res.ok && data.success){
-          showApp(data.user);
+          showApp(data.user,data.token);
         } else {
           alert(data.message || 'erro de autenticação, verifique seu nome e sua senha');
         }
@@ -59,21 +59,51 @@ export function initAuth(){
     });
   }
 
-  function checkLoginStatus(){
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if(isLoggedIn){
-      if(loginScreen) loginScreen.style.display = 'none';
-      if(appContainer) appContainer.style.display = 'block';
-    } else {
-      if(loginScreen) loginScreen.style.display = 'flex';
-      if(appContainer) appContainer.style.display = 'none';
+  async function checkLoginStatus(){
+    const token = localStorage.getItem('token');
+
+    if(!token){
+      // Sem token → exige login
+      loginScreen.style.display = 'flex';
+      appContainer.style.display = 'none';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${node_api}/api/auth/validate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await res.json();
+
+      if(res.ok && data.valid){
+        // Token válido → abre direto o app
+        loginScreen.style.display = 'none';
+        appContainer.style.display = 'block';
+      } else {
+        // Token inválido → limpa e mostra login
+        localStorage.removeItem('token');
+        loginScreen.style.display = 'flex';
+        appContainer.style.display = 'none';
+      }
+    } catch(err){
+      console.error("Falha ao validar token:", err);
+      loginScreen.style.display = 'flex';
+      appContainer.style.display = 'none';
     }
   }
+
   checkLoginStatus();
 
   if(btnExit){
     btnExit.addEventListener('click', () => {
-      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('token');
+      localStorage.removeItem('userID');
+      localStorage.removeItem('userName');
       location.reload();
     });
   }

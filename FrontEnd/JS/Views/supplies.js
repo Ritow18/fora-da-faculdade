@@ -1,14 +1,12 @@
 //fornecedores
-
 export function initSuppliers(){
     const showSupplierFormBtn = document.getElementById('showAddSupplierForm');
     const cancelSupplierFormBtn = document.getElementById('cancelAddSupplier');
     const supplierListView = document.getElementById('supplier-list-view');
     const supplierFormView = document.getElementById('supplier-form-view');
 
-    if(!supplierListView || !supplierFormView) return; // garante que supplierListView e supplierFormView não chegue vazio na function
+    if(!supplierListView || !supplierFormView) return;
 
-    // Função para alternar a exibição da lista e do formulário de fornecedor
     function toggleSupplierView(showForm){
         supplierListView.style.display = showForm ? 'none' : 'block';
         supplierFormView.style.display = showForm ? 'block' : 'none';
@@ -16,16 +14,62 @@ export function initSuppliers(){
     }
 
     if(showSupplierFormBtn) showSupplierFormBtn.addEventListener('click', ()=> toggleSupplierView(true));
-
     if(cancelSupplierFormBtn) cancelSupplierFormBtn.addEventListener('click', ()=> toggleSupplierView(false));
 
-    // ação para salvar no momento apenas para demonstração
+    // botão de salvar
     const saveSupplierBtn = supplierFormView.querySelector('button[type="submit"]');
+
     if(saveSupplierBtn){
-        saveSupplierBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('Fornecedor Cadastrado com sucesso! (Back-end não implementado)');
-        toggleSupplierView(false);
+        saveSupplierBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+
+            // pegando valores do form
+            const Razao_social   = document.getElementById('supplierName').value.trim();
+            const Nome_fantasia = document.getElementById('contactName').value.trim();
+            const Telefone      = document.getElementById('supplierPhone').value.trim();
+
+            // backend exige CNPJ → (provisório até você colocar o campo)
+            const CNPJ = "00000000000000";
+
+            if(!Razao_social){
+                alert("O nome da empresa é obrigatório!");
+                return;
+            }
+
+            const payload = {
+                Razao_social,
+                CNPJ,
+                Telefone,
+                IE: "",
+                Email: "",
+                Endereco: "",
+                Cidade: "",
+                Estado: "",
+                CEP: "",
+                Observacoes: "",
+                Status: 1
+            };
+
+            try {
+                const response = await fetch('/api/add-supplier', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if(response.ok){
+                    alert("Fornecedor cadastrado com sucesso!");
+                    toggleSupplierView(false);
+                } else {
+                    alert(result.message || "Erro no cadastro.");
+                }
+
+            } catch (err) {
+                console.error("Erro ao enviar fornecedor:", err);
+                alert("Erro de conexão com o servidor!");
+            }
         });
     }
 }

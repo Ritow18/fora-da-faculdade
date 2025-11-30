@@ -1,4 +1,24 @@
 //saidas
+import { addData } from "../db/indexedDB.js";
+const node_api = "http://localhost:3000";
+
+async function registrarSaida(saidaData) {
+    try {
+        const r = await fetch(`${node_api}/api/remove-item`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(saidaData)
+        });
+
+        if (!r.ok) throw new Error("Falha servidor");
+        console.log("Saída enviada ao servidor!");
+    }
+    catch (e) {
+        console.warn("Sem internet! Salvando offline…");
+        await addData("saidas", saidaData);
+    }
+}
+
 export function initShipments(){
     const showShipmentFormBtn = document.getElementById('showAddShipmentForm');
     const cancelShipmentFormBtn = document.getElementById('cancelAddShipment');
@@ -57,10 +77,23 @@ export function initShipments(){
     // Ação de Salvar (Apenas demonstração)
     const saveShipmentBtn = shipmentFormView ? shipmentFormView.querySelector('button[type="submit"]'): null;
     if(saveShipmentBtn){
-        saveShipmentBtn.addEventListener('click', (e) => {
+        saveShipmentBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            alert('Saída de Estoque Registrada com sucesso! (Back-end não implementado)');
+
+            const items = [...itemsShipmentList.querySelectorAll('.item-entry')].map(entry => ({
+                produto: entry.children[0].value,
+                quantidade: Number(entry.children[1].value)
+            }));
+
+            const saidaData = {
+                data: new Date().toISOString(),
+                itens: items
+            };
+
+            await registrarSaida(saidaData);
+
             toggleShipmentView(false);
         });
+
     }
 }

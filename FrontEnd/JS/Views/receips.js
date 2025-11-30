@@ -1,10 +1,37 @@
-// receips
+// receips]
+import { addData } from "../db/indexedDB.js";
+const node_api = "http://localhost:3000";
+
+async function registrarEntrada(dataEntrada) {
+    try {
+        const resposta = await fetch(`${node_api}/api/add-item`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dataEntrada)
+        });
+
+        if (!resposta.ok) throw new Error("Falha no servidor");
+
+        console.log("Entrada enviada ao servidor com sucesso!");
+    }
+    catch (erro) {
+        console.warn("Sem internet! Salvando offline...", erro);
+        await addData("entradas", dataEntrada);
+    }
+}
+
 export function initReceipts(){
+    //
     const showReceiptFormBtn = document.getElementById('showAddReceiptForm');
+    //
     const cancelReceiptFormBtn = document.getElementById('cancelAddReceipt');
+    // valor booleano para mostrar ou não o form de adicionar itens
     const receiptListView = document.getElementById('receipt-list-view');
+    //
     const receiptFormView = document.getElementById('receipt-form-view');
+    //
     const addItemReceiptBtn = document.getElementById('addItemReceipt');
+    //
     const itemsReceivedList = document.getElementById('items-received-list');
 
     if(!receiptListView || !receiptFormView) return;  //evitando que receiptListView ou receipFormView esteja vazio ao chegar na função
@@ -15,11 +42,10 @@ export function initReceipts(){
         receiptFormView.style.display = showForm ? 'block' : 'none';
         if(showForm) window.scrollTo(0,0);
     }
-    if(showReceiptFormBtn) { 
-        showReceiptFormBtn.addEventListener('click', ()=> toggleReceiptView(true));
-    }
-    if(cancelReceiptFormBtn) { 
-        cancelReceiptFormBtn.addEventListener('click', ()=> toggleReceiptView(false));
+    // Attach event listeners to show/hide receipt form buttons if they exist
+    if (showReceiptFormBtn && cancelReceiptFormBtn) {
+            showReceiptFormBtn.addEventListener('click', () => toggleReceiptView(true));
+            cancelReceiptFormBtn.addEventListener('click', () => toggleReceiptView(false));
     }
 
     // Template para um novo campo de item (HTML literal)
@@ -52,13 +78,41 @@ export function initReceipts(){
         itemsReceivedList.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', removeItemEntry));
     }
 
-    // salvar demo
     const saveReceiptBtn = receiptFormView ? receiptFormView.querySelector('button[type="submit"]'): null;
-    if(saveReceiptBtn){
-        saveReceiptBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            alert('Entrada de Estoque Registrada com sucesso! (Back-end não implementado)');
-            toggleReceiptView(false);
-        });
-    }
+    saveReceiptBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const unidMedidaInput = document.getElementById('unidadeMedida').value;
+        const fornecedorInput = document.getElementById('fornecedorReceipt').value; //temporario
+        nfIdInput = document.getElementById('nfId').value;
+
+        //grupos
+        const grupoInput = document.getElementById('grupoInput').value;
+        const subGrupoInput = document.getElementById('subGrupoInput').value;
+        const setorInput = document.getElementById('setorInput').value;
+        const localInput = document.getElementById('localInput').value;
+
+        // Coleta os itens do formulário 
+        const items = [...itemsReceivedList.querySelectorAll('.item-entry')].map(entry => ({
+            Nome_item: entry.children[0].value, //este
+            quantidade: Number(entry.children[1].value), //este
+            preco: Number(entry.children[2].value), //e este, estão desta forma pois já vem deste arquivo no html puro de cima
+
+            Unid_medida: unidMedidaInput, 
+            Setor: setorInput,
+            Grupo: grupoInput, 
+            SubGrupo: subGrupoInput, 
+            Local:localInput,
+            
+            //temporario, mudar depois:
+            Nome_fornecedor: fornecedor,
+            ID_fornecedor: null            
+        }));
+
+        const dataEntrada = { itens: items };
+
+        await registrarEntrada(dataEntrada);
+
+        toggleReceiptView(false);
+    });
+
 }

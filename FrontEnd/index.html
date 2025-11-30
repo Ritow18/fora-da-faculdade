@@ -238,7 +238,8 @@
     <h3 style="margin-top: 30px; color: var(--text-color); opacity: 0.8;">Histórico de Fracionamentos</h3>
     <p>Aqui seria listado o histórico de itens fracionados e as dimensões padrão (funcionalidade não implementada).</p>
 </section>
-            <section id="entrada" class="page-content">
+
+<section id="entrada" class="page-content">
     <h2><i class="fas fa-arrow-alt-circle-down"></i> Entrada de Estoque</h2>
 
     <div id="receipt-list-view">
@@ -294,12 +295,20 @@
             
             <div class="form-group">
                 <label for="fornecedorReceipt">Fornecedor *</label>
-                <input type="text" id="fornecedorReceipt" required placeholder="Ex: Tech Suprimentos S.A.">
+                <input type="text" id="fornecedorReceipt" required placeholder="Ex: Tech Suprimentos S.A."> <!--temporario-->
             </div>
 
             <div class="form-group">
-                <label for="dataRecebimento">Data do Recebimento *</label>
-                <input type="date" id="dataRecebimento" value="2025-10-14" required>
+                <label for="unidadeMedida">Unidade de Medida *</label>
+                <select id="unidadeMedida" required>
+                    <option value="" disabled selected>Selecione a unidade</option>
+                    <option value="UNI">UNI</option>
+                    <option value="PAR">PAR</option>
+                    <option value="MTS">MTS</option>
+                    <option value="KG">KG</option>
+                    <option value="CT">CT</option>
+                    <option value="LT">LT</option>
+                </select>
             </div>
             
             <div class="divider"></div>
@@ -308,9 +317,9 @@
             
             <div id="items-received-list" class="item-list-container">
                 <div class="item-entry">
-                    <input type="text" placeholder="Produto (Ex: Parafuso A10)" value="Chave de Fenda P2" class="item-input">
-                    <input type="number" placeholder="Qtd" value="50" class="item-input small-input">
-                    <input type="number" step="0.01" placeholder="Preço Unitário R$" value="12.00" class="item-input small-input">
+                    <input type="text" placeholder="Nome do produto (Ex: Parafuso A10)"  class="item-input">
+                    <input type="number" step="0.01" placeholder="Quantidade"  class="item-input small-input">
+                    <input type="number" step="0.01" placeholder="Preço Unitário R$"  class="item-input small-input">
                     <button type="button" class="btn-small delete-btn"><i class="fas fa-times"></i></button>
                 </div>
             </div>
@@ -324,7 +333,8 @@
         </form>
     </div>
 </section>
-            <section id="saida" class="page-content">
+
+<section id="saida" class="page-content">
     <h2><i class="fas fa-arrow-alt-circle-up"></i> Saída de Estoque</h2>
 
     <div id="shipment-list-view">
@@ -409,7 +419,7 @@
         </form>
     </div>
 </section>
-            <section id="fornecedores" class="page-content">
+<section id="fornecedores" class="page-content">
     <h2><i class="fas fa-truck"></i> Fornecedores</h2>
 
     <div id="supplier-list-view">

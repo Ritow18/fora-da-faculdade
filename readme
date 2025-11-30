@@ -1,0 +1,7 @@
+#continuar outro dia, fiz alterações no receips.js no final em saveReceiptBtn, tanto também no shipments.js no final em saveShipmentBtn, alterações
+#na main.js implementando import o openDataBase e o syncOfflineData, o addEventListener para ver quando a internet volta para ativar o syncOfflineData();
+# e o initApp para abrir o indexedDB na main.
+
+#também criei o arquivo sync.js dentro de uma nova pasta chamada offline, que tem como objetivo sincronizar com o banco online após voltar a 
+#internet
+# Importante!! -> testar para adicionar fornecedor, foi adicionado mas ainda não testado

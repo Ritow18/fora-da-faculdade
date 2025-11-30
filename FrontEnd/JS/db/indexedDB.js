@@ -2,7 +2,7 @@
 const DB_NAME = "HoneyCombDB";
 const DB_VERSION = 1;
 let db = null;
-
+    
 // 1. Abrir / Criar DB
 export function openDatabase() {
     return new Promise((resolve, reject) => {

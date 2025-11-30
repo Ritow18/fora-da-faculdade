@@ -591,6 +591,15 @@ input:checked + .slider:before {
     transition: border-color 0.2s;
 }
 
+.form-group option, select {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: border-color 0.2s;
+}
+
 .form-group input:focus {
     border-color: var(--primary-color);
     outline: none;

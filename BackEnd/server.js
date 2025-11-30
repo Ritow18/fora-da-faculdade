@@ -114,6 +114,34 @@ app.post('/api/update-supplier', async (req, res) => {
     }
 }); 
 
+app.post('/api/get-itens', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/get-itens`, req.body);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
+app.post('/api/get-nonMovItens', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/get-nonMovItens`, req.body);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Proxy Node.js rodando em http://localhost:${PORT}`);
 });
