@@ -12,7 +12,6 @@ export function openDatabase() {
 
         request.onsuccess = () => {
             db = request.result;
-            console.log("IndexedDB conectado!");
             resolve(db);
         };
 
@@ -30,8 +29,6 @@ export function openDatabase() {
 
             if (!db.objectStoreNames.contains("usuarios"))
                 db.createObjectStore("usuarios", { keyPath: "ID_funcionario" });
-
-            console.log("IndexedDB atualizado!");
         };
     });
 }

@@ -39,6 +39,28 @@ app.post('/api/auth/login', async (req, res) => {
     }
 });
 
+app.post('/api/auth/validate', async (req, res) => {
+    try {
+        const response = await axios.post(`${PYTHON_API}/api/auth/validate`,{},
+            {
+                headers: {
+                    'Authorization': req.headers['authorization'],
+                    "Content-Type": 'application/json'
+                }
+            }
+        );
+
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error('Erro ao conectar backend Pyt:', error.message);
+            res.status(500).json({message: 'Erro ao conectar backend Pyt'});
+        }
+    }
+});
+
 // Rota para inserir item
 app.post('/api/add-item', async (req, res) => {
     try {
@@ -128,9 +150,9 @@ app.post('/api/get-itens', async (req, res) => {
     }
 });
 
-app.post('/api/get-nonMovItens', async (req, res) => {
+app.post('/api/get-movimentacoes', async (req, res) => {
     try {
-        const response = await axios.post(`${PYTHON_API}/api/get-nonMovItens`, req.body);
+        const response = await axios.post(`${PYTHON_API}/api/get-movimentacoes`, req.body);
         res.status(response.status).json(response.data);
     } catch (error) {
         if (error.response) {

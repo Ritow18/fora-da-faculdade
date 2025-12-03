@@ -14,7 +14,6 @@ import { syncOfflineData } from './offline/sync.js';
 async function initApp() {
   try{
     await openDatabase();
-    console.log("indexedDB funcional")
   }catch (e){
     console.error("falha ao carregar o indexedDB",e)
   }

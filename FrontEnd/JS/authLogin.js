@@ -12,6 +12,7 @@ export function initAuth(){
     localStorage.setItem('token',token);
     localStorage.setItem('userID', user.id || user.ID_funcionario || '');
     localStorage.setItem('userName', user.nome || user.Nome_completo || '');
+
     if(loginScreen) loginScreen.style.display = 'none';
     if(appContainer) appContainer.style.display = 'block';
     // exibir dashboard
@@ -46,7 +47,9 @@ export function initAuth(){
           headers: {'Content-Type':'application/json'},
           body: JSON.stringify({ nome: nomeValue, password: passwordValue })
         });
+        
         const data = await res.json();
+
         if(res.ok && data.success){
           showApp(data.user,data.token);
         } else {
@@ -86,7 +89,7 @@ export function initAuth(){
         appContainer.style.display = 'block';
       } else {
         // Token inválido → limpa e mostra login
-        localStorage.removeItem('token');
+        localStorage.clear();
         loginScreen.style.display = 'flex';
         appContainer.style.display = 'none';
       }
@@ -101,9 +104,7 @@ export function initAuth(){
 
   if(btnExit){
     btnExit.addEventListener('click', () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userID');
-      localStorage.removeItem('userName');
+      localStorage.clear();
       location.reload();
     });
   }

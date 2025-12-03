@@ -77,7 +77,7 @@ def login():
         token = jwt.encode({
             'id': user['ID_funcionario'],
             'nome': user['Nome_completo'],
-            'exp': datetime.datetime.now() + datetime.timedelta(hours=1)
+            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30)
         }, JWT_SECRET, algorithm='HS256')
 
         return jsonify({
@@ -91,6 +91,31 @@ def login():
         })
     else:
         return jsonify({'success': False, 'message': 'Credenciais inválidas!'}), 401
+
+@app.route('/api/auth/validate', methods=['POST'])
+def validate_token():
+    auth_header = request.headers.get('Authorization') or request.headers.get('authorization') or request.headers.get('HTTP_AUTHORIZATION')
+
+    if not auth_header:
+        return jsonify({'valid': False, 'message': 'Token ausente'}), 401
+    
+    try:
+        
+        token = auth_header.split(" ")[1]
+        decoded = jwt.decode(token, JWT_SECRET, algorithms=['HS256'])
+        return jsonify({
+            'valid': True,
+            'user': {
+                'id': decoded['id'],
+                'nome': decoded['nome']
+            }
+        }), 
+    except jwt.ExpiredSignatureError:
+        return jsonify({'valid': False, 'message': 'Token expirado'}), 401
+
+    except jwt.InvalidTokenError:
+        return jsonify({'valid': False, 'message': 'Token inválido'}), 401
+
 
 #rota para listar todos os usuários da tabela usuario
 @app.route('/api/users', methods=['GET'])
@@ -261,7 +286,7 @@ def update_supplier():
         if not fornecedorEscolhido:
             return jsonify({"message":"fornecedor não encontrado"}), 400
         
-                                #foi preenchido , não foi preenchido no JSON body
+        #                      // foi preenchido , não foi preenchido no JSON body //
         Nome_fantasia = data.get('Nome_fantasia', fornecedorEscolhido['Nome_fantasia'])
         Email = data.get('Email', fornecedorEscolhido['Email'])
         Telefone = data.get('Telefone', fornecedorEscolhido['Telefone'])
@@ -291,10 +316,103 @@ def update_supplier():
         print("Erro ao atualizar informações do fornecedor",err)
         return jsonify ({"message":"Erro ao atualizar informações do fornecedor"}),500
 
-# @app.route('/api/get-nonMovItens',methods=['GET'])
-# def Itens_without_mov():
-#     a = 1
+@app.route('/api/get-movimentacoes',methods=['POST'])
+def get_movimentacoes():
+    data = request.json
+    
+    tipo = data.get('tipo')
+        
+    if not tipo:
+        return jsonify({"message":"tipo do relatório não informado!"}),400
+    
+    if tipo == "naoMovimentados":
 
+        diasSemMov = data.get('diasSemMov')
 
+        if not diasSemMov:
+            return jsonify({"message":"por favor, informe a quantos dias não movimentados voce pretende visualizar"}),400
+        
+        try:
+            sql = """
+                SELECT 
+                    ID_item,
+                    Nome_item,
+                    Quantidade,
+                    Unid_medida,   
+                    Local,
+                    Setor,
+                    Grupo,
+                    SubGrupo,
+                    DATEDIFF(NOW(), Ultima_atualizacao) AS Ultima_atualizacao
+                FROM Almoxarifado 
+                WHERE DATEDIFF(NOW(), Ultima_atualizacao) >= %s
+            """
+            cursor.execute(sql,(diasSemMov,))
+            resultado = cursor.fetchall()
+
+            return jsonify({
+                "success": True,
+                "tipo":"naoMovimentados",
+                "resultado":resultado
+            }),200
+        except mysql.connector.Error as err:
+            print('erro ao buscar itens não movimentados',err)
+            return jsonify({"message":"erro ao buscar itens não movimentados"}),500
+        
+
+    elif tipo == "periodo":
+        
+        dataInicio = data.get('dataInicio')
+        dataFim = data.get('dataFim')
+        
+        if not dataInicio or not dataFim:
+            return jsonify({"message":"por favor, preencha corretamente os campos de data de inicio e data final"}),400
+        
+        try:
+            sqlEntrada = """
+                SELECT
+                    Nome_item,
+                    Quantidade,
+                    Unid_medida,
+                    Grupo,
+                    SubGrupo,
+                    Data_entrada AS data,
+                    'entrada' AS tipo
+                FROM Entrada    
+                WHERE Data_entrada BETWEEN %s AND %s
+            """
+            cursor.execute(sqlEntrada ,(dataInicio, dataFim))
+            entradas = cursor.fetchall()
+
+            sqlSaida = """
+                SELECT
+                    Nome_item,
+                    Quantidade,
+                    Unid_medida,
+                    Grupo,
+                    SubGrupo,
+                    Data_saida AS data,
+                    'saida' AS tipo
+                FROM Saida
+                WHERE Data_saida BETWEEN %s AND %s
+            """
+            cursor.execute(sqlSaida ,(dataInicio, dataFim))
+            saidas = cursor.fetchall()
+
+            movimentos = entradas + saidas
+            movimentos.sort(key=lambda x: x["data"])
+
+            return jsonify({
+                "success":True,
+                "tipo":"periodo",
+                "resultado":movimentos
+            }),200
+
+        except mysql.connector.Error as err:
+            print("erro ao buscar a movimentação de itens no periodo indicado",err)
+            return jsonify({"message":"erro ao buscar a movimentação de itens no periodo indicado"}),500
+    else:
+        return jsonify({"message":"tipagem inválida para gerar o relatório!"}),400
+    
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)

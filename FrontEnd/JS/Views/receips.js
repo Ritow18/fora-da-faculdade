@@ -110,9 +110,10 @@ export function initReceipts(){
 
         const dataEntrada = { itens: items };
 
-        await registrarEntrada(dataEntrada);
+        await (dataEntrada);
 
         toggleReceiptView(false);
     });
 
 }
+/*    */ 
