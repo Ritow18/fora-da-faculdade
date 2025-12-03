@@ -231,7 +231,7 @@ def add_supplier():
     data = request.json
 
     Razao_social = data.get('Razao_social')
-    Nome_fantasia = data.get('Nome_fantasia')
+    ContatoPrincipal = data.get('ContatoPrincipal')
     CNPJ = data.get('CNPJ')
     IE = data.get('IE')
     Email = data.get('Email')
@@ -243,8 +243,8 @@ def add_supplier():
     Status = data.get('Status',1)
     Observacoes = data.get('Observacoes','')
 
-    if not Razao_social or not CNPJ:
-        return jsonify({'message': 'Razão Social e CNPJ são obrigatórios!'}), 400
+    if not Razao_social or not CNPJ: 
+        return jsonify({'message': 'Razão Social e o CNPJ são obrigatórios!'}), 400
 
     cursor.execute(
         "SELECT * FROM Fornecedores WHERE CNPJ = %s",
@@ -256,10 +256,10 @@ def add_supplier():
     try:
         sql = """
             INSERT INTO Fornecedores 
-            (Razao_social, Nome_fantasia, CNPJ, IE, Email, Telefone, Endereco, Cidade, Estado, CEP, Status, Observacoes)
+            (Razao_social, Contato_principal, CNPJ, IE, Email, Telefone, Endereco, Cidade, Estado, CEP, Status, Observacoes)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         """
-        cursor.execute(sql, (Razao_social, Nome_fantasia, CNPJ, IE, Email, 
+        cursor.execute(sql, (Razao_social, ContatoPrincipal, CNPJ, IE, Email, 
                              Telefone, Endereco, Cidade, Estado, CEP, Status, Observacoes))
         db.commit()
 

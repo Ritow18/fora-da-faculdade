@@ -1,29 +1,33 @@
-//  
-export function initProducts(){
+export function initProducts() {
     const showFormBtn = document.getElementById('showAddProductForm');
-    const cancelFormBtn = document.getElementById('cancelAddProduct');
-    const listView = document.getElementById('product-list-view');
-    const formView = document.getElementById('product-form-view');
 
-    if(!listView || !formView) return;
+    // como não existe mais form nesta tela, removemos tudo abaixo
 
-    function toggleProductView(showForm){
+    if (showFormBtn) {
+        showFormBtn.addEventListener('click', () => {
+            
+            // 1. Desativa todas as páginas
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active-page');
+            });
 
-        listView.style.display = showForm ? 'none' : 'block'; // mudado para if ternario
-        formView.style.display = showForm ? 'block' : 'none'; // mudado para if ternario
-         if(showForm) window.scrollTo(0,0);
-    }
-    
-    if(showFormBtn) showFormBtn.addEventListener('click', ()=> toggleProductView(true));
-    if(cancelFormBtn) cancelFormBtn.addEventListener('click', ()=> toggleProductView(false));
+            // 2. Ativa a página de ENTRADA (ID correto)
+            const receiptsPage = document.getElementById('entrada');
+            if (receiptsPage) receiptsPage.classList.add('active-page');
 
-    // salvar demo (você pode trocar para enviar ao backend)
-    const saveFormBtn = formView.querySelector('button[type="submit"]');
-    if(saveFormBtn){
-        saveFormBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('Produto salvo com sucesso! (Funcionalidade de back-end não implementada)');
-        toggleProductView(false);
+            // 3. Ajusta o item do menu como ativo
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+
+                // AQUI você deve colocar exatamente o data-page usado no menu
+                if (item.getAttribute('data-page') === 'entrada') {
+                    item.classList.add('active');
+                }
+            });
+
+            // 4. Abre automaticamente o formulário de entrada
+            const showReceiptFormBtn = document.getElementById('showAddReceiptForm');
+            if (showReceiptFormBtn) showReceiptFormBtn.click();
         });
     }
 }

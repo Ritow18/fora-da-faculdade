@@ -98,7 +98,7 @@ export function initReports(){
         btn.onclick = () => {
             popup.classList.add('hidden');
         };
-    });
+    });     
 
     btnAnterior.onclick = () => {
         if (pagina > 1){

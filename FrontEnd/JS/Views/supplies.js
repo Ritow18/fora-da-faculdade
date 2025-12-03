@@ -25,7 +25,7 @@ export function initSuppliers(){
 
             // pegando valores do form
             const Razao_social   = document.getElementById('supplierName').value.trim();
-            const Nome_fantasia = document.getElementById('contactName').value.trim();
+            const ContatoPrincipal = document.getElementById('contactName').value.trim();
             const Telefone      = document.getElementById('supplierPhone').value.trim();
 
             // backend exige CNPJ → (provisório até você colocar o campo)
@@ -38,8 +38,9 @@ export function initSuppliers(){
 
             const payload = {
                 Razao_social,
-                CNPJ,
+                CNPJ: "",
                 Telefone,
+                ContatoPrincipal,
                 IE: "",
                 Email: "",
                 Endereco: "",
@@ -57,7 +58,9 @@ export function initSuppliers(){
                     body: JSON.stringify(payload)
                 });
 
-                const result = await response.json();
+                let result = null;
+                const text = await response.text();
+                if(text) result = JSON.parse(text);
 
                 if(response.ok){
                     alert("Fornecedor cadastrado com sucesso!");
