@@ -413,6 +413,35 @@ def get_movimentacoes():
             return jsonify({"message":"erro ao buscar a movimentação de itens no periodo indicado"}),500
     else:
         return jsonify({"message":"tipagem inválida para gerar o relatório!"}),400
-    
+
+@app.route('/api/get-all-items', methods=['GET'])
+def get_all_items():
+    try:
+        sql = """
+            SELECT 
+                ID_item,
+                Nome_item,
+                Quantidade,
+                Unid_medida,
+                Local,
+                Setor,
+                Grupo,
+                SubGrupo,
+                DATEDIFF(NOW(), Ultima_atualizacao) AS Ultima_atualizacao
+            FROM Almoxarifado
+        """
+        cursor.execute(sql)
+        itens = cursor.fetchall()
+
+        return jsonify({
+            "success": True,
+            "resultado": itens
+        }), 200
+
+    except mysql.connector.Error as err:
+        print("Erro ao buscar itens do almoxarifado:", err)
+        return jsonify({"message": "Erro ao buscar itens do almoxarifado"}), 500
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000)

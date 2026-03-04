@@ -139,17 +139,39 @@
                 <h2><i class="fas fa-boxes"></i> Produtos/Itens</h2>
 
                 <div id="product-list-view">
+
                     <div class="actions-bar">
-                        <input type="text" placeholder="Pesquisar por Nome ou SKU..." class="search-input">
-                        <button class="btn-action" id="showAddProductForm"><i class="fas fa-plus"></i> Adicionar Novo Produto</button>
+                        <input id="global-search" type="text" placeholder="Pesquisar por Nome ou ID..." class="search-input">
+                        <button class="btn-action" id="showAddProductForm">
+                            <i class="fas fa-plus"></i> Adicionar Novo Produto
+                        </button>
                     </div>
 
                     <table class="data-table">
                         <thead>
-                            </thead>
-                        <tbody>
-                            </tbody>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Qtd</th>
+                                <th>Unid</th>
+                                <th>Local</th>
+                                <th>Setor</th>
+                                <th>Grupo</th>
+                                <th>SubGrupo</th>
+                                <th>Última (dias)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="almoxarifado-tbody"></tbody>
                     </table>
+
+                    <div id="table-empty" style="display:none; padding:12px;">Nenhum item encontrado.</div>
+
+                    <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+                        <button id="prev-page" class="btn-action" style="padding:6px 10px;">◀</button>
+                        <span id="page-indicator">1</span>
+                        <button id="next-page" class="btn-action" style="padding:6px 10px;">▶</button>
+                    </div>
+
                 </div>
             </section>
             <section id="fracionados" class="page-content">
@@ -259,9 +281,24 @@
                         
                         <div class="form-group">
                             <label for="fornecedorReceipt">Fornecedor *</label>
-                            <input type="text" id="fornecedorReceipt" required placeholder="Ex: Tech Suprimentos S.A."> <!--temporario-->
+                            <input type="text" id="fornecedorReceipt" required placeholder="Ex: Tech Suprimentos S.A."> 
                         </div>
-
+                        <div class="form-group">
+                            <label for="grupoInput">grupoInput *</label>
+                            <input type="text" id="grupoInput" required placeholder="Ex: Indireto"> 
+                        </div>
+                        <div class="form-group">
+                            <label for="subGrupoInput">SubGrupo *</label>
+                            <input type="text" id="subGrupoInput" required> 
+                        </div>
+                        <div class="form-group">
+                            <label for="setorInput">Setor *</label>
+                            <input type="text" id="setorInput" required placeholder="Ex: Almoxarifado"> 
+                        </div>
+                        <div class="form-group">
+                            <label for="localInput">Local *</label>
+                            <input type="text" id="localInput" required placeholder="Ex: cx-10"> 
+                        </div>                                                                        
                         <div class="form-group">
                             <label for="unidadeMedida">Unidade de Medida *</label>
                             <select id="unidadeMedida" required>
@@ -358,8 +395,31 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="dataSaida">Data da Saída *</label>
-                            <input type="date" id="dataSaida" value="2025-10-14" required>
+                            <label for="unidadeMedida">Unidade de Medida *</label>
+                            <select id="unidadeMedidaSaida" required>
+                                <option value="" disabled selected>Selecione a unidade</option>
+                                <option value="UNI">UNI</option>
+                                <option value="PAR">PAR</option>
+                                <option value="MTS">MTS</option>
+                                <option value="KG">KG</option>
+                                <option value="CT">CT</option>
+                                <option value="LT">LT</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="grupoShipment">Grupo *</label>
+                            <input type="text" id="grupoShipment" required placeholder="Indireto">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subGrupoShipment">SubGrupo *</label>
+                            <input type="text" id="subGrupoShipment" required placeholder="Indireto">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="localShipment">Local *</label>
+                            <input type="text" id="localShipment" required placeholder="Indireto">
                         </div>
                         
                         <div class="divider"></div>

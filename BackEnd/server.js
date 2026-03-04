@@ -164,6 +164,21 @@ app.post('/api/get-movimentacoes', async (req, res) => {
     }
 });
 
+app.get('/api/get-all-items', async (req, res) => {
+    try {
+        const response = await axios.get(`${PYTHON_API}/api/get-all-items`);
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            res.status(error.response.status).json(error.response.data);
+        } else {
+            console.error("Erro ao conectar backend Pyt:", error.message);
+            res.status(500).json({ message: "Erro ao conectar backend Pyt" });
+        }
+    }
+});
+
+
 app.listen(PORT, () => {
     console.log(`🚀 Proxy Node.js rodando em http://localhost:${PORT}`);
 });

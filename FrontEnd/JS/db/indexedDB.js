@@ -33,7 +33,7 @@ export function openDatabase() {
     });
 }
 
-// 2. Funções CRUD genéricas
+// 2. Funções CRUD 
 export function addData(storeName, data) {
     return new Promise((resolve, reject) => {
         const tx = db.transaction([storeName], "readwrite");

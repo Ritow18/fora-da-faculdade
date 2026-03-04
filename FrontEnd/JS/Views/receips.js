@@ -82,8 +82,8 @@ export function initReceipts(){
     saveReceiptBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         const unidMedidaInput = document.getElementById('unidadeMedida').value;
-        const fornecedorInput = document.getElementById('fornecedorReceipt').value; //temporario
-        nfIdInput = document.getElementById('nfId').value;
+        // const fornecedorInput = document.getElementById('fornecedorReceipt').value; //temporario
+        // const nfIdInput = document.getElementById('nfId').value;
 
         //grupos
         const grupoInput = document.getElementById('grupoInput').value;
